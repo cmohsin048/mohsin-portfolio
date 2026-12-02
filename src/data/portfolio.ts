@@ -19,7 +19,7 @@ export const site = {
   // Replace with your real Upwork profile link.
   upwork: "https://www.upwork.com/freelancers/~mohsinraza",
   resume: "/Mohsin_Raza_Resume.pdf",
-  url: "https://mohsinrazadev.vercel.app",
+  url: "https://mohsinrazadev.pages.dev",
   availability: "Open to full-time roles & freelance",
 };
 
