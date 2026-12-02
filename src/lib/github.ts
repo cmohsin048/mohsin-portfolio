@@ -26,7 +26,7 @@ const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 async function api<T>(path: string, authenticated = false): Promise<T> {
   const response = await fetch(`https://api.github.com${path}`, {
     headers: { ...headers, ...(authenticated && token ? { Authorization: `Bearer ${token}` } : {}) },
-    cache: "no-store",
+    next: { revalidate: 3600 },
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error(`GitHub API ${response.status}`);
@@ -36,7 +36,7 @@ async function api<T>(path: string, authenticated = false): Promise<T> {
 async function publicCalendar(): Promise<Calendar> {
   const response = await fetch(`https://github.com/users/${site.githubUser}/contributions`, {
     headers: { "User-Agent": headers["User-Agent"], "x-requested-with": "XMLHttpRequest" },
-    cache: "no-store", signal: AbortSignal.timeout(15000),
+    next: { revalidate: 3600 }, signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error(`GitHub calendar ${response.status}`);
   return parseCalendar(await response.text());
@@ -66,7 +66,7 @@ async function authenticatedData() {
   const loadCalendar = async (): Promise<Calendar> => {
     const response = await fetch("https://api.github.com/graphql", {
       method: "POST", headers: { ...headers, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      cache: "no-store", signal: AbortSignal.timeout(15000),
+      next: { revalidate: 3600 }, signal: AbortSignal.timeout(15000),
       body: JSON.stringify({ query: "query { viewer { login contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date contributionCount contributionLevel } } } } } }" }),
     });
     if (!response.ok) throw new Error(`GitHub GraphQL ${response.status}`);
